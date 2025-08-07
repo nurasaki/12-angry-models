@@ -1,0 +1,12 @@
+.DS_Store
+notebooks
+*nogit*
+*_WIP_*
+__pycache__/
+/data/
+outputs/
+*.faiss
+*.pkl
+
+
+_vectorstore_analysis/

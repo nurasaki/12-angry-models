@@ -1,0 +1,5 @@
+defaults:
+  - defaults
+
+model_id: Gemma-3-27b-it
+base_url: "http://localhost:8080/v1/"

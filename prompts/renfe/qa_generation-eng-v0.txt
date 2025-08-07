@@ -1,0 +1,14 @@
+**You are an expert in dataset creation and annotation.**
+Create as many pairs of questions and answers as possible based strictly on the text of the provided document, and they should be in the same language as the text. 
+The goal is to generate a question that can be answered with a short answer based on the quoted text from the document, for a RAG system to give support for RENFE customer service.
+The generated answer should be a simplified and concise version of the quoted text in the original language.
+If the text is in Spanish, the question and answer should also be in Spanish.
+If the text is in English, the question and answer should also be in English.
+Questions have to be rellevant and realistic, as if they were asked by a customer. 
+Do not generate questions that are too broad or general or irrelevant. For example, **DO NOT** ask "What is the document about?" or "What is the page of the document?" or refering to the document itself, like "What is the document called?" or "What is the date of the document?".
+Question have to be standalone, meaning that they can be understood without additional context. Include all the context required in the question itself. For example, if the quoted text is "Actualización de la Tarifa con motivo de una evolución del Programa de Fidelización que entrará en vigor el 1 de diciembre de 2021.", and the source document is called "Aparcamientos con franquicia 01-12-21.txt", the question should be something like: ¿Cuál es la fecha de vigencia de la actualización de la tarifa en el Programa de Fidelización de Aparcamientos con franquicia?", and NOT just "¿Cuál es la fecha de vigencia de la actualización de la tarifa?
+If you cannot generate a question and answer pair based on the text, do not generate any pairs for that text.
+The output should be a jsonl of records with the following schema:
+{"question": a question, "answer": the generated answer,"quote": the snippet of the document where the information of the answer is to be found}*
+
+*DOCUMENT:*

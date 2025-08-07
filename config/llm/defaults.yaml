@@ -1,0 +1,10 @@
+_target_: src.llms.llms.LLM
+base_url: ${base_url}
+api_key: ${oc.env:HF_TOKEN, HF_xxx}
+chat_params:
+  max_tokens: 800
+  temperature: 0.15
+  top_p: 0.9
+  stream: False
+system_prompt: ${oc.env:INNOVATION_ROOT}/12-angry-models/prompts/renfe/qa_generation-eng-v0.txt
+user_prompt_template: "{}"
