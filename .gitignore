@@ -7,6 +7,6 @@ __pycache__/
 outputs/
 *.faiss
 *.pkl
-
-
+results/
+*temp*
 _vectorstore_analysis/
