@@ -15,13 +15,14 @@ config_id: renfe_qa_generation_v1_vdb
 
 # model_id: Mistral-7B-Instruct-v0.3
 # model_id: Deepseek-v3
-llm:
-  model_id: Gemma-3-27b-it
+# llm:
+#   model_id: Gemma-3-27b-it
 
 
 dataloader:
   _target_: src.dataloader.dataloader.VectorstoreLoader
   data_source: ${oc.env:RENFE_DATA_DIR}/vectorstore/vdb-renfe-pdf-v1-nanonets
+
 
 pipeline:
   _target_: src.pipeline.data_generation.DataGenerationPipeline

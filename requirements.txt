@@ -6,3 +6,12 @@ termcolor
 langchain-community
 faiss-cpu
 openai
+sentence-transformers
+datasets
+sentencepiece
+hydra_colorlog
+
+torch==2.8.0
+torchvision
+protobuf
+sentencepiece
