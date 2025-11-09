@@ -279,6 +279,114 @@ def report_pairwise_agreement(df_pw, pw_labels, jury_col='Jury', heatmap_args={}
     ax.yaxis.set_major_formatter(mtick.PercentFormatter(xmax=1, decimals=0))
 
 
+from sklearn.metrics import confusion_matrix
+def plot_confusion_matrix(y_true, y_pred, 
+                          known_categories,
+                          known_categories_abbrv,
+                          true_label,
+                          predicted_label,
+                          title):
+
+    """Plot a classification report (multi-class)
+    
+    >>> Plot 1: Confusion matrix (shape n_clases x n_classes)
+    >>> Plot 2: Support counts (true vs predicted)
+    >>> Plot 3: Metrics (precision, recall, f1-score)
+    """
+
+    cm = confusion_matrix(y_true, y_pred, labels=known_categories)
+    fig, axs = plt.subplots(
+        ncols=3, figsize=(14, 6),
+        gridspec_kw={'width_ratios': [2, 1, 1]},   # 50%, 25%, 25%
+        constrained_layout=True                    # or use fig.tight_layout() later
+    )
+
+
+    ax = axs[0]
+    sns.heatmap(cm, annot=True, fmt='d', cmap='Blues', ax=ax, 
+                square=True, cbar=False,
+                # vmin=0, vmax=100,
+                xticklabels=known_categories_abbrv,
+                yticklabels=known_categories_abbrv)
+
+    ax.set_xlabel(f"{predicted_label} (\"Predicted\")")
+
+
+    # xaxis/label top
+    ax.xaxis.set_ticks_position('top')
+    ax.xaxis.set_label_position('top')
+
+
+    # ax.set_title(f"{category}")
+    ax.set_ylabel(f"{true_label} (\"True\")")
+    
+    # Space between plot and title
+    ax.set_title(title, pad=40)
+
+
+    # =================================================================================
+    # Support counts
+    # =================================================================================
+    
+    true_values = cm.sum(axis=1)
+    predicted_labels = cm.sum(axis=0)
+
+    ax = axs[1]
+    cm_counts = np.array([true_values, predicted_labels]).T
+    # cm_counts = np.array([predicted_labels, predicted_labels/predicted_labels.sum(), true_values, true_values/true_values.sum()]).T
+
+    annot = [
+        [f"{v:.0f}\n({(v/true_values.sum()):.0%})"  for v in true_values],
+        [f"{p:.0f}\n({(p/predicted_labels.sum()):.0%})" for p in predicted_labels]
+    ]
+    
+    annot = np.array(annot).T
+    sns.heatmap(cm_counts, annot=annot, fmt="", cmap='Blues', ax=ax, 
+                square=True, cbar=False,
+                xticklabels=['Label (true)', 'Jury (pred)'],
+                yticklabels=known_categories_abbrv)
+
+
+    ax.set_title("Support Counts", pad=40)
+
+    # xaxis/label top
+    ax.xaxis.set_ticks_position('top')
+    ax.xaxis.set_label_position('top')
+
+
+    # =================================================================================
+    # Metrics
+    # =================================================================================
+
+    recall = cm.diagonal() / cm.sum(axis=1)
+    precision = cm.diagonal() / cm.sum(axis=0)
+    f1_score = 2 * (precision * recall) / (precision + recall)
+
+    cm_scores = np.array([precision, recall, f1_score]).T
+
+    ax = axs[2]
+    sns.heatmap(cm_scores, annot=True, fmt='.0%', 
+                cmap='Blues', 
+                ax=ax, 
+                square=True, cbar=False,
+                xticklabels=['Precision', 'Recall', 'F1-Score'],
+                yticklabels=known_categories_abbrv)
+
+    ax.set_title("Classification Metrics", pad=40)
+
+    # xaxis/label top
+    ax.xaxis.set_ticks_position('top')
+    ax.xaxis.set_label_position('top')
+    
+    return cm
+    # fig.tight_layout()
+
+
+
+
+
+
+
 
 
 def __TBD__plot_confusion_matrix(y_true, y_pred, normalize=None, labels=None, true_label="True Label", pred_label="Predicted Label", ax=None,  **kwargs):
@@ -310,6 +418,80 @@ def __TBD__plot_confusion_matrix(y_true, y_pred, normalize=None, labels=None, tr
     return ax
 
 
+
+def plot_classification_metrics(report: dict, 
+                                known_categories: list,
+                                known_categories_abbrv: list = None,
+                                class_col: str = 'class',
+                                metrics: list = ['precision', 'recall', 'f1-score', 'support'],
+                                n_values: int = None,
+                                title = 'Classification Report Metrics by Class',
+                                ax: plt.Axes = None) -> plt.Axes:
+    """Plot classification metrics (precision, recall, f1-score) for each class.
+    """
+    
+
+    palette = sns.color_palette("Blues", n_colors=10)[-6:-3] + sns.color_palette("Greens", n_colors=4)[-3:-2]
+    df_report = pd.DataFrame(report).T.reset_index(names='class')
+    df_report = df_report[df_report['class'].isin(known_categories)]
+    
+    
+    # Normalize support to proportions
+    if 'support' in metrics:    
+        if n_values is None:
+            n_values = df_report['support'].sum()
+
+        df_report['support'] = df_report['support']/n_values
+
+
+    df_metrics = df_report[[class_col] + metrics].melt(id_vars=class_col, value_vars=metrics, var_name="metric", value_name="value")
+    # =====================================================================================
+
+
+
+    if ax is None:
+        fig, ax = plt.subplots(figsize=(10,6))
+
+    sns.barplot(df_metrics, x='class', y='value', hue='metric', order=known_categories, ax=ax, palette=palette)
+
+
+
+    # Add annotations to "support" bars
+    # ------------------------------------------------------------------------------------
+    for patch, row in zip(ax.patches, df_metrics.itertuples()):
+        
+        if row.metric == "support":  # only annotate the support bars
+            x = patch.get_x() + patch.get_width() / 2
+            y = patch.get_height()
+            ax.text(
+                x, y + 0.01,                            # slightly above the bar
+                f"{int(row.value*n_values)}",           # plot absolute count
+                ha="center", va="bottom",
+                fontsize=8, color="black"
+            )
+    # ------------------------------------------------------------------------------------
+
+
+
+
+    # Fix the warning: first set ticks, then labels
+    # ax.set_xticklabels(known_categories_abbrv) => warning
+    ax.set_xticks(range(len(known_categories)))
+    ax.set_xticklabels(known_categories_abbrv)
+
+    ax.axhline(report['accuracy'], color='red', linestyle='--', label=f'Accuracy {report["accuracy"]:.2f}', linewidth=0.7)
+    ax.legend()
+
+    # Percentage y-ticks
+    ax.yaxis.set_major_formatter(mtick.PercentFormatter(xmax=1, decimals=0))
+    ax.set_ylabel('')
+    ax.set_title(title)
+
+    return ax
+
+
+
+
 def __TBD__plot_classification_report(df_jury: pd.DataFrame, 
                                llm: str, 
                                order: list) -> plt.Axes:
@@ -334,7 +516,6 @@ def __TBD__plot_classification_report(df_jury: pd.DataFrame,
     print(classification_report(y_true, y_pred, zero_division=0))
     # y_true = df_jury[accused_col].apply(lambda x: ','.join(x) if isinstance(x, list) else x)
     # y_pred = df_jury['majority_vote']
-
     # report = classification_report(y_true, y_pred, zero_division=0, output_dict=True)
 
     print(report['accuracy'])
